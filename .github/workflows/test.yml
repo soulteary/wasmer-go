@@ -15,19 +15,19 @@ jobs:
 
     strategy:
       matrix:
-        go: [1.14, 1.15]
+        go: ["1.27.5"]
         target:
           - id: 'linux-amd64'
-            os: 'ubuntu-18.04'
+            os: 'ubuntu-latest'
 
           #- id: 'linux-aarch64'
           #  os: ['self-hosted', 'linux', 'ARM64']
 
           - id: 'darwin-amd64'
-            os: 'macos-latest'
+            os: 'macos-15-intel'
 
           - id: 'linux-amd64'
-            os: 'ubuntu-18.04'
+            os: 'ubuntu-latest'
             libwasmer_archive_name: 'wasmer-linux-amd64.tar.gz'
       fail-fast: true
 
@@ -35,17 +35,15 @@ jobs:
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Rust
-        uses: actions-rs/toolchain@v1
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
           toolchain: stable
-          override: true
-          default: false
 
       - name: Set up Go
-        uses: actions/setup-go@v2
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ matrix.go }}
 
@@ -53,7 +51,7 @@ jobs:
         shell: bash
         run: |
           export PATH="$HOME/.cargo/bin:$PATH"
-          cargo install just
+          cargo install --locked just
 
       - name: Run all the tests (default)
         if: ${{ !matrix.target.libwasmer_archive_name }}
